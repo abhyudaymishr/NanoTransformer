@@ -1,69 +1,141 @@
 # NanoTransformer
 
-Stage-wise implementation of a tiny causal LM (context_len=3, ~2.1M params).
+A tiny causal language model in PyTorch. Slide a window over three tokens and predict the fourth.
 
-## PyPI install
-```bash
-pip install nanotransformer
+```mermaid
+flowchart LR
+    A["Three token IDs"] --> B["Token + position<br/>embeddings"]
+    B --> C["4 transformer blocks<br/>4 attention heads each"]
+    C --> D["Final layer norm<br/>Last position"]
+    D --> E["10,000 next-token<br/>scores"]
+    B -. shared token weights .-> E
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef model fill:#ede9fe,stroke:#7c3aed,color:#2e1065
+    classDef output fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class A,B input
+    class C,D model
+    class E output
 ```
 
-CLI entry points (you supply a config JSON):
-```bash
-nanotransformer-train --config /path/to/config.json
-nanotransformer-eval --config /path/to/config.json --checkpoint /path/to/checkpoint.pt
-nanotransformer-baseline --config /path/to/config.json --k 0.1
-nanotransformer-latency --config /path/to/config.json --checkpoint /path/to/checkpoint.pt
+The [default configuration](configs/base.json) has **2,073,728 parameters** and a hidden width of 128.
+Each [transformer block](nanotransformer/model.py) uses causal self-attention followed by a feed-forward network.
+The output layer reuses the token embedding weights.
+
+[Train on text](#train-on-text) · [Explore retrieval](#retrieval-in-three-tokens) · [Install from PyPI](#pypi-install)
+
+## Retrieval in three tokens
+
+How much can a model do with one token of evidence? In this separate synthetic
+experiment, a lexical index finds a fact. Only the field, the retrieved value
+and an answer marker reach the model. The entity ID stays with the retriever.
+
+Here is one held-out query from seed 7. Each path shows the same fine-tuned
+model with a different value in the middle slot.
+
+```mermaid
+flowchart LR
+    Q["item048 color"] --> R[("Fact index")]
+    R -->|Retrieved| A["color · v6 · [ANS]"]
+    R -->|Removed| B["color · [NONE] · [ANS]"]
+    R -->|Corrupted| C["color · v7 · [ANS]"]
+    A --> D["v6 · correct"]
+    B --> E["[NONE] · abstained"]
+    C --> F["v7 · incorrect"]
+    style D fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    style E fill:#f1f5f9,stroke:#64748b,color:#0f172a
+    style F fill:#ffe4e6,stroke:#e11d48,color:#881337
 ```
 
-## Stage 1: Environment
+### What changed after fine-tuning?
+
+Three fresh, two-layer PyTorch models each answered 48 held-out queries.
+The retrieval index contained the test facts. Training excluded the test
+entities and six field–value pairs.
+
+| Answer method | Exact matches | Held-out pairs only |
+|---|---:|---:|
+| Base model with retrieval | 94/144 | 24/36 |
+| Fine-tuned model with retrieval | **144/144** | **36/36** |
+| Direct extraction from the retrieved fact | 144/144 | 36/36 |
+
+The model matched direct extraction. It abstained on all 144 missing-value
+queries and copied all 144 corrupted values. The task tests single-token
+copying and gives no evidence that the model can verify a source.
+
+[Full PyTorch protocol](docs/TORCH_RAG.md) · [Per-seed metrics](docs/torch-rag-metrics.json) · [Separate head-only experiment](docs/CHECKPOINT_RAG.md)
+
+## Train on text
+
+```mermaid
+flowchart LR
+    A["UTF-8 text"] --> B["Byte-level BPE"]
+    B --> C["Token IDs and splits"]
+    C --> D["Train and validate"]
+    D --> E["best.pt"]
+    E --> F["Loss and perplexity"]
+    E --> G["Inference latency"]
+    C --> H["Trigram baseline"]
+```
+
+Run the following commands from the repository root. The tokenizer, data
+and metrics go in `artifacts/`. Model weights go in `checkpoints/`.
+
+### 1. Environment
 ```bash
 python -m venv venv
 source venv/bin/activate
 python scripts/install_deps.py
 ```
 
-## Stage 2: Tokenizer and data
-1) Download a 50MB English corpus (optional helper):
+### 2. Tokenizer and data
+Place a UTF-8 corpus at `data/corpus.txt`, or use the optional helper to download 50 MB of English text.
+
 ```bash
 python scripts/download_corpus.py --out data/corpus.txt --target-mb 50
 ```
-2) Or place your UTF-8 corpus at data/corpus.txt
-3) Train BPE tokenizer:
+
+Train the byte-level BPE tokenizer.
+
 ```bash
 python scripts/train_tokenizer.py --corpus data/corpus.txt --vocab-size 10000 --out artifacts/tokenizer.json
 ```
-4) Build token ids and splits:
+
+Encode the corpus and split the token IDs into training, validation and test sets.
+
 ```bash
 python scripts/prepare_data.py --corpus data/corpus.txt --tokenizer artifacts/tokenizer.json --out artifacts/data_ids.pt --splits-out artifacts/splits.pt
 ```
 
-## Stage 3: Train
+### 3. Train
 ```bash
 python train.py --config configs/base.json
 ```
 
-## Stage 4: Evaluate
+### 4. Evaluate
 ```bash
 python eval.py --config configs/base.json --checkpoint checkpoints/best.pt
 ```
 
-## Stage 5: Trigram baseline (add-k smoothing)
+### 5. Trigram baseline (add-k smoothing)
 ```bash
 python baseline_trigram.py --config configs/base.json --k 0.1
 ```
 
-## Stage 6: Latency
+### 6. Latency
 ```bash
 python measure_latency.py --config configs/base.json --checkpoint checkpoints/best.pt --iters 200 --warmup 10
 ```
 
-## Notes
-- Adjust hyperparameters in configs/base.json
-- Outputs: artifacts/ (tokenizer, data, metrics) and checkpoints/ (model)
+## PyPI install
+```bash
+pip install nanotransformer
+```
 
-## Offline experiments
-See [checkpoint adaptation and retrieval-conditioned QA](docs/CHECKPOINT_RAG.md)
-for a bounded synthetic experiment and reproducible evaluation commands.
+Use the installed commands with your own configuration and checkpoint paths.
 
-[Full-model PyTorch fine-tuning](docs/TORCH_RAG.md) uses fresh, small
-NanoTransformer checkpoints and holds out entities and field–value pairs.
+```bash
+nanotransformer-train --config /path/to/config.json
+nanotransformer-eval --config /path/to/config.json --checkpoint /path/to/checkpoint.pt
+nanotransformer-baseline --config /path/to/config.json --k 0.1
+nanotransformer-latency --config /path/to/config.json --checkpoint /path/to/checkpoint.pt
+```
