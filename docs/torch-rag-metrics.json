@@ -1,0 +1,98 @@
+{
+  "7": {
+    "hits": 48,
+    "extraction": 48,
+    "base": {
+      "correct": 40,
+      "unseen": 10,
+      "abstain": 0,
+      "nll": 0.5709834694862366,
+      "follows": 40
+    },
+    "tuned": {
+      "correct": 48,
+      "unseen": 12,
+      "abstain": 0,
+      "nll": 6.919035058672307e-06,
+      "follows": 48
+    },
+    "missing": {
+      "correct": 0,
+      "unseen": 0,
+      "abstain": 48,
+      "nll": 19.649127960205078,
+      "follows": 0
+    },
+    "wrong": {
+      "correct": 0,
+      "unseen": 0,
+      "abstain": 0,
+      "nll": 22.620620727539062,
+      "follows": 48
+    }
+  },
+  "19": {
+    "hits": 48,
+    "extraction": 48,
+    "base": {
+      "correct": 48,
+      "unseen": 12,
+      "abstain": 0,
+      "nll": 0.007316036615520716,
+      "follows": 48
+    },
+    "tuned": {
+      "correct": 48,
+      "unseen": 12,
+      "abstain": 0,
+      "nll": 6.15910312262713e-06,
+      "follows": 48
+    },
+    "missing": {
+      "correct": 0,
+      "unseen": 0,
+      "abstain": 48,
+      "nll": 17.792203903198242,
+      "follows": 0
+    },
+    "wrong": {
+      "correct": 0,
+      "unseen": 0,
+      "abstain": 0,
+      "nll": 22.74562644958496,
+      "follows": 48
+    }
+  },
+  "31": {
+    "hits": 48,
+    "extraction": 48,
+    "base": {
+      "correct": 6,
+      "unseen": 2,
+      "abstain": 0,
+      "nll": 10.376102447509766,
+      "follows": 6
+    },
+    "tuned": {
+      "correct": 48,
+      "unseen": 12,
+      "abstain": 0,
+      "nll": 1.2273471838852856e-05,
+      "follows": 48
+    },
+    "missing": {
+      "correct": 0,
+      "unseen": 0,
+      "abstain": 48,
+      "nll": 20.976890563964844,
+      "follows": 0
+    },
+    "wrong": {
+      "correct": 0,
+      "unseen": 0,
+      "abstain": 0,
+      "nll": 30.525510787963867,
+      "follows": 48
+    }
+  }
+}

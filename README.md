@@ -60,3 +60,10 @@ python measure_latency.py --config configs/base.json --checkpoint checkpoints/be
 ## Notes
 - Adjust hyperparameters in configs/base.json
 - Outputs: artifacts/ (tokenizer, data, metrics) and checkpoints/ (model)
+
+## Offline experiments
+See [checkpoint adaptation and retrieval-conditioned QA](docs/CHECKPOINT_RAG.md)
+for a bounded synthetic experiment and reproducible evaluation commands.
+
+[Full-model PyTorch fine-tuning](docs/TORCH_RAG.md) uses fresh, small
+NanoTransformer checkpoints and holds out entities and field–value pairs.
