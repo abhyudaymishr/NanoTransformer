@@ -23,6 +23,15 @@ The output layer reuses the token embedding weights.
 
 [Train on text](#train-on-text) · [Explore retrieval](#retrieval-in-three-tokens) · [Install from PyPI](#pypi-install)
 
+## Oxford dictionary experiment
+
+A smaller, two-layer NanoTransformer trained on **1,160,528 tokens** from
+the *Oxford Basic American Dictionary* (2011). On 63,521 held-out tokens,
+test perplexity was **12.835** for NanoTransformer and **34.822** for a
+count baseline using the same three-token context. Lower is better.
+
+[Explore four epochs in MLflow](docs/OXFORD_MLFLOW.md) · [Recorded metrics](docs/oxford-metrics.json)
+
 ## Retrieval in three tokens
 
 How much can a model do with one token of evidence? In this separate synthetic

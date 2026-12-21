@@ -1,0 +1,70 @@
+{
+  "params": {
+    "baseline_k": "0.1",
+    "batch_size": "512",
+    "context_len": "3",
+    "d_model": "64",
+    "dropout": "0.0",
+    "ff_mult": "2",
+    "grad_clip": "1.0",
+    "lr": "0.003",
+    "max_epochs": "4",
+    "n_heads": "4",
+    "n_layers": "2",
+    "num_workers": "0",
+    "parameters": "132800",
+    "python": "3.13.13",
+    "seed": "1234",
+    "test_pages": "518-544",
+    "test_tokens": "63521",
+    "torch": "2.13.0",
+    "train_pages": "15-490",
+    "train_tokens": "1160528",
+    "val_pages": "491-517",
+    "val_tokens": "65995",
+    "vocab_size": "1024",
+    "warmup_steps": "200",
+    "weight_decay": "0.01"
+  },
+  "epochs": [
+    {
+      "lr": 0.00262,
+      "seconds": 18.7,
+      "train_loss": 3.6943,
+      "val_loss": 2.723,
+      "val_ppl": 15.226
+    },
+    {
+      "lr": 0.00155,
+      "seconds": 19.2,
+      "train_loss": 2.567,
+      "val_loss": 2.576,
+      "val_ppl": 13.145
+    },
+    {
+      "lr": 0.000458,
+      "seconds": 18.5,
+      "train_loss": 2.4381,
+      "val_loss": 2.5007,
+      "val_ppl": 12.191
+    },
+    {
+      "lr": 0.0,
+      "seconds": 18.9,
+      "train_loss": 2.3712,
+      "val_loss": 2.4819,
+      "val_ppl": 11.964
+    }
+  ],
+  "metrics": {
+    "baseline_test_loss": 3.5502378423507186,
+    "baseline_test_ppl": 34.82159855362465,
+    "baseline_val_loss": 3.444885368378056,
+    "baseline_val_ppl": 31.339690721174744,
+    "best_epoch": 4.0,
+    "checkpoint_test_loss": 2.552140191383666,
+    "checkpoint_test_ppl": 12.834542787715986,
+    "checkpoint_val_loss": 2.4819242443542997,
+    "checkpoint_val_ppl": 11.9642644502327
+  }
+}
